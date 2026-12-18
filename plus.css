@@ -26,5 +26,96 @@
 .vp li{margin:8px 0}
 .vp [hidden]{display:none!important}
 @media(max-width:820px){.vp-layout{grid-template-columns:1fr;gap:16px}.vp-head{display:block}.vp{padding-block:24px 56px}.vp-tabs a{font-size:clamp(.76rem,3.55vw,1rem)}.vp .pair{grid-template-columns:1fr;gap:0}.vp #estimate:not(:empty){margin-top:18px}}
-@media print{body:has(.vp) :is(.masthead,footer,.vp-tabs,form,#guide,#send,button){display:none!important}.vp-layout{display:block}.vp *{color:black!important;background:white!important}}
-@media print{body:has(.vp) form:has(#estimate){display:block!important;border:none}form:has(#estimate)>:not([data-panel=cost]),form:has(#estimate) [data-panel=cost]>:not(#estimate){display:none!important}}
+.vp{max-width:1220px}
+.vp .vp-head h1{margin:4px 0}
+.vp-layout{grid-template-columns:minmax(0,.92fr) minmax(0,1.12fr)}
+.vp #report,.vp form,.vp aside #guide,.vp aside #send{border-radius:20px;border:1px solid #38505d;min-width:0;background:#11222e;padding:clamp(15px,2.4vw,30px)}
+.vp .vp-tabs{background:#122631;border:1px solid #344d56;border-radius:18px;padding:5px}
+.vp-tabs a{border-radius:13px;transition:background .2s}
+.vp-tabs a[aria-current]{background:#24454c;color:#a6f2df;box-shadow:none}
+.vp #report{background:linear-gradient(145deg,#193943,#11242f 36%,#10202c)}
+.vp #estimate:not(:empty),.vp form #estimate:not(:empty){background:none;border:0;margin:0;padding:0;overflow-wrap:anywhere}
+.vp #estimate .sum{font-size:clamp(1.35rem,2.6vw,2.1rem);color:#ffda99}
+.vp aside #guide{color:#b4ccc9;font-size:.93rem;padding:16px}
+.vp #estimate h3,.vp form h3{margin-top:22px;font-size:1.06rem;color:#ace4d4}
+.vp #estimate p{margin:8px 0}
+.vp #estimate .tag{font-weight:700;color:#9be0ce}
+.vp .vp-line{font-size:.91rem;gap:5px 12px}
+.vp .vp-line strong{font-size:.98rem;color:#f6eece}
+.vp #actions,.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.vp .presets button,.vp #actions button,.vp #resetWeights{font-size:.88rem;border:1px solid #54747b;padding:8px 12px;border-radius:12px}
+.vp .presets button:hover,.vp #actions button:not(.fill):hover{background:#24414b}
+.vp #actions button{flex:1 1 155px}
+.vp #resetWeights{margin-top:10px}
+.vp input,.vp textarea,.vp select{border-radius:11px;background:#091921;border-color:#415965}
+.vp input[type=range]{accent-color:#88d7c2;padding:0;height:26px}
+.vp #checks label{margin:9px 0;display:flex;align-items:center;gap:10px}
+.vp input[type=checkbox]{width:19px;height:19px;accent-color:#98e3cf}
+.vp .pair{gap:6px 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vp #weights label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+.vp #weights input{width:85px}
+.vp details:not(.stageCost){border-top:1px solid var(--line);margin-top:18px}
+.vp summary{font-weight:690}
+.vp .lot{width:100%;max-height:280px;background:#091921;border-radius:14px;margin-top:12px;font-size:12px}
+.vp .chart{display:flex;align-items:center;justify-content:center;gap:18px;margin-block:15px}
+.vp .ring,.vp .ring b{border-radius:50%;display:grid;place-items:center}
+.vp .ring{width:clamp(86px,11vw,134px);aspect-ratio:1;flex-shrink:0}
+.vp .ring b{width:72%;height:72%;background:#10222e;color:#f6e8cd}
+.vp .stageCost{border-bottom:1px solid #ffffff24;padding:12px 0;break-inside:avoid}
+.vp .stageCost summary{margin:0;color:#ddeae8;font-size:.95rem}
+.vp .stageCost i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline:0 7px}
+.vp .stageCost b{display:block;color:#ffda99;font-weight:620;padding-right:2em}
+@media(max-width:820px){
+ .vp-layout{grid-template-columns:minmax(0,1fr)}
+ .vp #mobileReport #report{margin:20px -10px 0;padding:15px 12px}
+ .vp-tabs a{font-size:.8rem}
+ .vp .vp-line strong,.vp .stageCost summary{font-size:.89rem}
+ .vp .stageCost b{padding-right:0}
+ .vp .pair label{font-size:.83rem}
+ .vp #actions button{flex:auto}
+ .vp .presets button{font-size:.8rem}
+ .vp form #estimate:not(:empty){border:0;padding:0}
+ .vp #guide{margin:0}
+}
+@media print{
+ body:has(.vp) *{background:white!important;color:#111!important;box-shadow:none!important}
+ .vp-layout{display:block}
+ .vp-head p,.vp-tabs,.vp #guide,.vp #send,.vp #actions,.vp form:not(:has(#report)),.vp form>:not(#mobileReport),.vp .chart,.vp .stageCost i{display:none!important}
+ .vp,.vp #report,.vp form,.vp #mobileReport #report{width:100%;padding:0;margin:0;border:0}
+ .vp .vp-head h1{font-size:18pt}
+ .vp .vp-head:after{content:'varnacivil.ir / VARNA PLUS'}
+ .vp .vp-line,.vp .stageCost{padding:3px 0;border-bottom:1px solid #ccc}
+ .vp #estimate :is(p,summary,b,span,strong){font-size:10pt;line-height:1.6;margin:0}
+ .vp #estimate h3{margin:8px 0 3px;break-after:avoid}
+ .vp #estimate .sum{font-size:16pt}
+ .vp .stageCost b{display:inline;padding-inline-start:12px}
+ .vp .lot text{fill:black}
+}
+.vp .room{border-bottom:1px dashed #47626e;padding-bottom:8px;break-inside:avoid}
+.vp .room button{color:#ffb19c}
+.vp #newRoom{color:#9fe2ce}
+.vp #jump{display:none}
+.vp #report{scroll-margin-top:94px}
+@media screen and (max-width:820px){.vp #jump{display:block;width:100%;margin-top:16px;background:#22443f;color:#a6f2df}}
+@media print{
+ @page{size:A4;margin:13mm}
+ .vp{max-width:none}
+ .vp .stageCost p{display:inline}
+ .vp .stageCost p+p{display:block}
+ .vp .stageCost br{display:none}
+ .vp .stageCost p+p:before{content:' • '}
+ .vp .stageCost br:after{content:' '}
+ .vp .stageCost p{padding-inline-start:8px}
+ .vp .vp-line,.vp .stageCost,.vp p{break-inside:avoid}
+}
+@media print{
+ .vp #estimate .stageCost{padding:2px 0}
+ .vp #estimate .stageCost p,.vp #estimate .stageCost summary,.vp #estimate .stageCost b{line-height:1.45;font-size:9pt}
+ .vp #estimate .stageCost p+p{display:inline}
+ .vp #estimate .stageCost summary{display:flex;justify-content:space-between}
+ .vp .vp-head{display:flex;align-items:center}
+ .vp .vp-head:after{font:700 10pt Arial;color:#214c55!important}
+ .vp #estimate h3,.vp .vp-head h1{color:#15494b!important}
+ .vp #estimate .vp-line{padding:2px 0}
+ .vp #estimate .vp-line>*,.vp #estimate p{line-height:1.4;font-size:9.5pt}
+}

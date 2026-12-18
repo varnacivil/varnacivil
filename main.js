@@ -5,83 +5,132 @@ menu.addEventListener("click",()=>setOpen(menu.getAttribute("aria-expanded")!=="
 nav.addEventListener("click",e=>{if(e.target.closest("a"))setOpen(false);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.getAttribute("aria-expanded")==="true"){setOpen(false);menu.focus();}});
 
+document.addEventListener('click',e=>{if(!e.target.closest('.top'))setOpen(false)});
+document.addEventListener('focusin',e=>{if(!e.target.closest('.top'))setOpen(false)});
+matchMedia('(max-width:1090px)').addEventListener('change',()=>setOpen(false));
+
 function installModel(){
-const drawing=document.querySelector("#drawing"),stage=document.querySelector(".stage");
-if(!drawing||!stage)return;
-const P=(x,y,z=0)=>[288+x*1.03-y*.78,228+x*.36+y*.43-z];
-const pt=([x,y])=>x.toFixed(1)+","+y.toFixed(1);
-const pts=p=>p.map(pt).join(" ");
-const l=(a,b,s="#75938c",w=1,extra="")=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+s+'" stroke-width="'+w+'" '+extra+'/>';
-const poly=(p,f,s="none",w=1,attr="")=>'<polygon points="'+pts(p)+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" '+attr+'/>';
-const surface=(q,z)=>q.map(([x,y])=>P(x,y,z));
-const foot=(x,y)=>{const a=[[x-15,y-14],[x+15,y-14],[x+15,y+14],[x-15,y+14]], t=surface(a,6),b=surface(a,-4);return poly([t[1],t[2],b[2],b[1]],"#394b4f","#84908a",.8)+poly([t[2],t[3],b[3],b[2]],"#253c41","#84908a",.8)+poly(t,"#687577","#a7aca1",.9);};
-function beam(a,b,size=9){
- const x=b[0]-a[0],y=b[1]-a[1],len=Math.hypot(x,y),ix=y/len*size/2,iy=-x/len*size/2;
- const a1=[a[0]+ix,a[1]+iy],a2=[a[0]-ix,a[1]-iy],b1=[b[0]+ix,b[1]+iy],b2=[b[0]-ix,b[1]-iy];
- const a3=[a2[0]+3,a2[1]+3], b3=[b2[0]+3,b2[1]+3];
- return poly([a2,b2,b3,a3],"#715a40","#8f7856",.75)+poly([a1,b1,b2,a2],"url(#metal)","#f1ca88",.65)+l(a1,b1,"#fff0c7",.9);
-}
-const height=y=>152+y*.21;
-const bays=[0,68,136,204,272,340,408];
-const slab=surface([[-27,-27],[438,-27],[438,248],[-27,248]],-12);
-let d='<defs><linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f8d59a"/><stop offset="1" stop-color="#bd915a"/></linearGradient><linearGradient id="roof" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#c1dfd0"/><stop offset="1" stop-color="#527871"/></linearGradient><linearGradient id="base"><stop stop-color="#294146"/><stop offset="1" stop-color="#1b2b32"/></linearGradient></defs>';
-d+='<g class="base-shape">';
-d+=poly(slab.map(v=>[v[0]+7,v[1]+17]),"#080e12","none",1,'class="ground-shadow" opacity=".8"');
-d+=poly(slab,"url(#base)","#66827d",1.3);
-for(let x=-20;x<=435;x+=22)d+=l(P(x,-25,-11),P(x,247,-11),"#597673",.7,'opacity=".36"');
-for(let y=-23;y<=246;y+=22)d+=l(P(-25,y,-11),P(437,y,-11),"#597673",.7,'opacity=".36"');
-for(const x of bays)for(const y of [0,220])d+=foot(x,y);
-d+='</g>';
-let purlins="";
-for(let y=0;y<=220;y+=44)purlins+=beam(P(0,y,height(y)),P(408,y,height(y)),y===0||y===220?6:3.5);
-d+='<g class="steel" style="--i:5">'+purlins+'</g>';
-bays.forEach((x,i)=>{
- const a=P(x,0,6),b=P(x,0,height(0)),c=P(x,220,height(220)),e=P(x,220,6);
- d+='<g class="steel" style="--i:'+i+'">'+beam(a,b,10)+beam(e,c,12)+beam(b,c,10)+beam(P(x,20,height(20)),P(x,0,height(0)-29),3.7)+beam(P(x,198,height(198)),P(x,220,height(220)-34),3.7)+'</g>';
-});
-d+='<g class="steel" style="--i:6">'+beam(P(340,220,19),P(408,220,187),3)+beam(P(408,220,19),P(340,220,187),3)+'</g>';
-let skin=poly([P(0,-6,154),P(410,-6,154),P(410,227,201),P(0,227,201)],"url(#roof)","#d8e9dc",1.6,'opacity=".94"')+poly([P(0,221,198),P(408,221,198),P(408,221,7),P(0,221,7)],"#759a8d","#d3dfd1",1,'opacity=".44"');
-for(let x=6;x<410;x+=9)skin+=l(P(x,-6,154),P(x,227,201),"#eef2dc",.7,'opacity=".4"');
-for(let x=7;x<410;x+=11)skin+=l(P(x,222,196),P(x,222,8),"#d2e8dd",.7,'opacity=".46"');
-d+='<g class="skin">'+skin+'</g>';
-drawing.innerHTML=d;
-const motion=document.querySelector("#motion"), title=document.querySelector("#phase-title"), copy=document.querySelector("#phase-copy");
-const buttons=[...document.querySelectorAll("button[data-mode]")], progress=document.querySelector(".phase-track i");
-const reduce=matchMedia("(prefers-reduced-motion: reduce)");
-const phases=[
- ["foundation","پی‌سازی","پی‌های بتنی تکیه‌گاه ستون‌های سوله‌اند."],
- ["frame","نصب اسکلت","ستون‌ها، تیرها و مهاربندهای فولادی در جای خود قرار می‌گیرند."],
- ["skin","پوشش سقف","پوشش شیب‌دار روی اسکلت قرار می‌گیرد."]
-];
-let timers=[],playing=false,started=false;
-function setPhase(i){
- const [id,name,description]=phases[i];
- stage.dataset.mode=id;title.textContent=name;copy.textContent=description;
- buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===id)));
-}
-function stop(){
- timers.forEach(clearTimeout);timers=[];playing=false;progress.classList.remove("running");motion.textContent="پخش دوباره";
-}
-function start(){
- stop();if(reduce.matches)return;
- playing=true;started=true;motion.textContent="توقف انیمیشن";setPhase(0);
- void progress.offsetWidth;progress.classList.add("running");
- timers.push(setTimeout(()=>setPhase(1),2150),setTimeout(()=>setPhase(2),5850),setTimeout(()=>{stop();setPhase(1);},10800));
-}
-buttons.forEach((b,i)=>b.addEventListener("click",()=>{started=true;stop();setPhase(i);}));
-motion.addEventListener("click",()=>{if(playing)stop();else start();});
-function respectMotion(){
- if(reduce.matches){stop();setPhase(1);motion.hidden=true;}else{motion.hidden=false;}
-}
-respectMotion();reduce.addEventListener?.("change",respectMotion);
-if(!reduce.matches){
- if("IntersectionObserver" in window){
-  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();if(!started)start();}},{threshold:.17});
-  observer.observe(stage);
- }else start();
-}
+ const canvas=document.querySelector('#orbit');
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ canvas.hidden=false;document.querySelector('#model').setAttribute('hidden','');
+ const stage=canvas.parentElement,play=document.querySelector('#motion'),track=document.querySelector('.phase-track i');
+ const buttons=[...document.querySelectorAll('.phase-bar button')];
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const titles=['پی‌سازی','نصب اسکلت','پوشش سقف'];
+ const captions=['جانمایی پایه‌های بتنی و صفحات اتصال ستون‌ها','برپایی قاب‌های فولادی، مهاربندها و لاپه‌ها','نصب تدریجی ورق‌ها روی سقف تک‌شیب'];
+ let angle=.61,phase=1,progress=1,startTime=null,request,drag=null,origin=0,active=false;
+ const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>1-Math.pow(1-clamp(x),3);
+ const cols=[-180,-120,-60,0,60,120,180];
+ const steel=['#fcda9a','#bd7848','#ffe8b7'],dark=['#b47a48','#784837','#e7ac6e'],cement=['#90a9ac','#607e88','#c5d5cd'],roof=['#57998e','#2f6b6b','#a1dbca'];
+ function draw(){
+  const c=Math.cos(angle),s=Math.sin(angle),tilt=.40,vert=Math.sqrt(1-tilt*tilt);
+  const p=(x,y,z)=>[500+1.78*(x*c-y*s),416+1.78*((x*s+y*c)*tilt-z*vert)];
+  const depth=(x,y,z)=>(x*s+y*c)*vert+z*tilt;
+  function polygon(points,color,edge,width=.85){
+    ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.closePath();
+    ctx.fillStyle=color;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=width;ctx.stroke()}
+  }
+  function line(a,b,color,width=1){ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+  const flat=(x,y,w,d,z)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([u,v])=>p(u,v,z));
+  const box=(x,y,z,w,d,h,colors)=>{
+    const a=flat(x,y,w,d,z),b=flat(x,y,w,d,z+h);
+    const face=(i,j,k)=>polygon([a[i],a[j],b[j],b[i]],colors[k],'#05141855');
+    if(c>0)face(2,3,0);else face(0,1,0);
+    if(s>0)face(1,2,1);else face(3,0,1);
+    polygon(b,colors[2],'#eff9db55');
+  };
+  ctx.clearRect(0,0,1000,590);
+  ctx.save();ctx.translate(0,4);
+  ctx.shadowColor='#030c18';ctx.shadowBlur=32;ctx.shadowOffsetY=24;
+  polygon(flat(-206,-115,412,230,-9),'#08151e');ctx.restore();
+  ctx.save();ctx.translate(0,-6);
+  box(-206,-115,-10,412,230,10,['#203a46','#182e3c','#294852']);
+  for(let i=-200;i<=200;i+=20)line(p(i,-115,0),p(i,115,0),'#87c5bd42');
+  for(let i=-100;i<=100;i+=20)line(p(-206,i,0),p(206,i,0),'#87c5bd42');
+  const objects=[];
+  const add=(x,y,z,paint)=>objects.push([depth(x,y,z),paint]);
+  function bar(a,b,width,color='#e3b273'){
+    const u=p(...a),v=p(...b);
+    line(u,v,'#3f2d27',width+2);line(u,v,color,width);line([u[0]-width*.22,u[1]-1],[v[0]-width*.22,v[1]-1],'#ffedbc',width*.22);
+  }
+  const top=y=>126+y*.19;
+  cols.forEach((x,i)=>{
+    const f=phase?1:ease(progress*2-i*.14);
+    const q=phase===0?0:phase===2?1:ease(progress*2.15-i*.18);
+    for(const y of [-88,88]){
+      if(f) {
+        const h=12*f;
+        add(x,y,0,()=>{box(x-14,y-14,0,28,28,h,cement);box(x-9,y-9,h,18,18,2*f,dark);
+          for(const j of [-7,7])for(const k of [-7,7])box(x+j-1,y+k-1,h+2,2,2,2,steel)});
+      }
+      if(q){
+       const h=(top(y)-14)*q;
+       polygon([p(x-4,y,1),p(x+4,y,1),p(x+4-h*.32,y-h*.16,1),p(x-4-h*.32,y-h*.16,1)],'#03111c60');
+       add(x,y,h*.5+14,()=>{box(x-3,y-4,14,6,8,h,dark);for(const j of [-5,3])box(x+j,y-5,14,2,10,h,steel)});
+      }
+    }
+    if(q>.95){
+      for(let j=0;j<8;j++){
+       const y=-88+j*22;
+       add(x,y+11,top(y),()=>bar([x,y,top(y)],[x,y+22,top(y+22)],12));
+      }
+      for(const sign of [-1,1])add(x,sign*76,top(sign*80)-10,()=>bar([x,sign*88,top(sign*88)-25],[x,sign*63,top(sign*63)],5));
+      if(i){
+        for(let y=-88;y<=88;y+=22)add(x-30,y,top(y)+4,()=>bar([x-60,y,top(y)+4],[x,y,top(y)+4],4,'#a8c9c8'));
+        if(i===1||i===6)for(const y of [-88,88])add(x-30,y,top(y)/2,()=>{
+          bar([x-60,y,16],[x,y,top(y)-3],3,'#b8d5d3');bar([x,y,16],[x-60,y,top(y)-3],3,'#b8d5d3');
+        });
+      }
+    }
+  });
+  objects.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
+  if(phase===2){
+   for(let j=0;j<24;j++){
+    const t=ease(progress*1.65-j*.028);if(!t)continue;
+    const x=-186+j*15.5,h=9+16*(1-t);
+    ctx.globalAlpha=t;
+    const pt=(u,y)=>p(u,y,top(y)+h);
+    polygon([pt(x,-95),pt(x+15.5,-95),pt(x+15.5,95),pt(x,95)],j%2?'#67ab9f':'#75b5a9',roof[2]);
+    for(let k=0;k<15;k+=5){line(pt(x+k,-95),pt(x+k,95),roof[1],1.7);line(pt(x+k+.85,-95),pt(x+k+.85,95),roof[2],1.2)}
+   }
+   ctx.globalAlpha=1;
+  }
+  ctx.restore();
+ }
+ function select(i){
+   phase=i;stage.dataset.mode=buttons[i].dataset.mode;
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+   document.querySelector('#phase-title').textContent=titles[i];
+   document.querySelector('#phase-copy').textContent=captions[i];
+ }
+ function stop(){cancelAnimationFrame(request);active=false;play.textContent='پخش دوباره'}
+ function tick(t){
+   if(startTime===null)startTime=t;
+   const a=clamp((t-startTime)/13200),i=a<.19?0:a<.67?1:2;
+   if(i!==phase)select(i);
+   progress=clamp(i===0?a/.15:i===1?(a-.19)/.41:(a-.67)/.26);
+   angle=.42+.52*Math.sin(a*Math.PI);
+   track.style.transform='scaleX('+a+')';draw();
+   if(a<1)request=requestAnimationFrame(tick);else stop();
+ }
+ function start(){stop();active=true;startTime=null;play.textContent='توقف';request=requestAnimationFrame(tick)}
+ function spin(v){stop();progress=1;angle=v;draw()}
+ buttons.forEach((b,i)=>b.onclick=()=>{select(i);track.style.transform='scaleX('+((i+1)/3)+')';spin(angle)});
+ play.onclick=()=>active?stop():start();
+ canvas.onpointerdown=e=>{drag=e.clientX;origin=angle;canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{if(drag!==null)spin(origin+(e.clientX-drag)*.011)};
+ canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+ canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();spin(angle+(e.key==='ArrowRight'?.2:-.2))}};
+ document.querySelector('#rightSpin').onclick=()=>spin(angle+.35);
+ document.querySelector('#leftSpin').onclick=()=>spin(angle-.35);
+ select(1);draw();
+ reduce.onchange=()=>{if(reduce.matches)spin(angle)};
+ if(!reduce.matches)start();
 }
 installModel();
+
 
 for(const bar of document.querySelectorAll("[data-filters]")){
  const grid=document.querySelector(bar.dataset.filters);
