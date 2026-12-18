@@ -49,8 +49,8 @@
    const areas=Array.from(document.querySelectorAll('.floor input'),el=>number(el,true));
    const total=areas.reduce((a,b)=>a+Math.round(b*100),0)/100;
    const rate=number(fields.rate),budget=number(fields.budget),siteArea=number(fields.siteArea);
-   const cost=Math.round(total*rate);
-   if(total&&rate&&!Number.isSafeInteger(cost))fields.rate.setCustomValidity('مبلغ خارج از محدودهٔ محاسبه است.');
+   const cost=Math.round(total*(rate||50000000)),high=Math.round(total*(rate||80000000));
+   if(total&&!Number.isSafeInteger(high))fields.rate.setCustomValidity('مبلغ خارج از محدودهٔ محاسبه است.');
    const invalid=form.querySelector('input:invalid');
    estimate.innerHTML='<h2>خلاصهٔ برآورد</h2>';
    if(invalid){
@@ -67,15 +67,23 @@
    if(areas.length>1)lines.push('متراژ طبقات: '+areas.map(fmt).join(' + '));
    line('کل زیربنا',fmt(total)+' متر مربع');
    if(rate){line('نرخ هر متر',money(rate));line('هزینهٔ ساخت',money(cost))}
-   else estimate.insertAdjacentHTML('beforeend','<p>با وارد کردن نرخ هر متر، هزینه نمایش داده می‌شود.</p>');
+   else {
+     line('نرخ دفتر برای هر متر','۵۰ تا ۸۰ میلیون تومان');
+     line('حد پایین برآورد',money(cost));
+     line('حد بالای برآورد',money(high));
+   }
    if(budget){
      line('بودجه',money(budget));
      if(rate)line(budget>=cost?'ماندهٔ بودجه':'کسری بودجه',money(Math.abs(budget-cost)));
+     else {
+       line(budget>=cost?'مانده در حد پایین':'کسری در حد پایین',money(Math.abs(budget-cost)));
+       line(budget>=high?'مانده در حد بالا':'کسری در حد بالا',money(Math.abs(budget-high)));
+     }
    }
    if(siteArea)lines.push('زمین: '+fmt(siteArea)+' متر مربع');
    for(const k of ['frame','roof','quality','styleName'])if(val(k)&&val(k)!=='تعیین نشده')lines.push(fields[k].parentNode.firstChild.textContent+': '+val(k));
-   if(rate){
-     estimate.insertAdjacentHTML('beforeend','<p>زیربنا × نرخ واردشده. هزینه‌های خارج از این نرخ و بهای زمین در مبلغ لحاظ نشده‌اند.</p><button class="pill" type="button">چاپ یا ذخیرهٔ PDF</button>');
+   {
+     estimate.insertAdjacentHTML('beforeend','<p>زیربنا × نرخ هر متر. مبلغ تقریبی است. هزینه‌های خارج از این نرخ و بهای زمین در مبلغ لحاظ نشده‌اند.</p><button class="pill" type="button">چاپ یا ذخیرهٔ PDF</button>');
      estimate.lastChild.onclick=()=>window.print();
    }
  }
@@ -84,7 +92,7 @@
    document.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=p.dataset.panel!==mode;p.querySelectorAll('input,select').forEach(el=>el.disabled=p.hidden)});
    document.querySelectorAll('.vp-tabs a').forEach(a=>a.id===mode?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
    guide.innerHTML={
-    cost:'<h2>نرخ هر متر را از کجا بگیرم؟</h2><p>از پیمانکار همان منطقه برای اسکلت، سقف و کیفیت مدنظرتان قیمت بگیرید. مشخصات تکمیلی فقط در درخواست دفتر می‌آید و نرخ را تغییر نمی‌دهد.</p><p>برای دریافت قیمت از وارنا، نام محل پروژه را وارد و درخواست را آماده کنید.</p>',
+    cost:'<h2>چرا قیمت به‌صورت بازه است؟</h2><p>محل پروژه، نوع اسکلت و سقف، کیفیت مصالح و جزئیات اجرا روی قیمت اثر دارند. برای محاسبه با یک قیمت مشخص، نرخ دلخواه را بنویسید. مشخصات تکمیلی فقط در درخواست دفتر می‌آید و نرخ را تغییر نمی‌دهد.</p><p>برای دریافت قیمت از وارنا، نام محل پروژه را وارد و درخواست را آماده کنید.</p>',
     land:'<h2>برای گفت‌وگو با دفتر</h2><ul><li>نام روستا یا محله و مسیر دسترسی را مشخص کنید.</li><li>نوع استفادهٔ فعلی و هدف خرید را بنویسید.</li><li>اگر استعلامی گرفته‌اید، تاریخ و مرجع آن را ذکر کنید.</li></ul><p>این درخواست برای بررسی اولیه است. تشخیص قطعی کاربری و امکان ساخت به پاسخ مرجع رسمی نیاز دارد.</p>',
     order:'<h2>چه اطلاعاتی کمک می‌کند؟</h2><p>تعداد طبقات، ابعاد زمین، مدارک موجود و زمان مدنظر را بنویسید. پیش از شروع کار، هزینه و زمان تحویل را با دفتر هماهنگ کنید.</p><a class="pill" href="nemoonekarha.html">دیدن نمونه‌کارها</a>'
    }[mode];
